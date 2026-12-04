@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooling Management Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%231c69d4'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='Arial' font-weight='900'>?</text></svg>">
+<style>
+  #app { position: fixed; inset: 0; z-index: 1; }
+  .view { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; gap: 16px; z-index: 5; }
+  .mini-brand { font-weight: 900; font-style: italic; letter-spacing: .14em; text-transform: uppercase; font-size: 15px; color: var(--steel); }
+  .mini-brand b { color: var(--sky); }
+  .corner { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 8px; z-index: 50; opacity: .5; transition: opacity .2s; }
+  .corner:hover { opacity: 1; }
+  .iconbtn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(95,216,255,.4); background: rgba(5,18,49,.7); color: var(--ice); font-size: 18px; cursor: pointer; display: grid; place-items: center; }
+
+  /* menu */
+  #v-menu { align-items: center; justify-content: center; gap: 22px; }
+  #v-menu .event { text-align: center; margin-top: 10px; }
+  #v-menu .event .n { font-size: clamp(22px, 2.2vw, 38px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  #v-menu .event .s { font-size: clamp(14px, 1.3vw, 22px); color: var(--sky); letter-spacing: .3em; text-transform: uppercase; margin-top: 4px; }
+  .menu-grid { display: grid; grid-template-columns: repeat(5, minmax(160px, 220px)); gap: 18px; margin-top: 26px; }
+  .tile { cursor: pointer; padding: 22px 18px 18px; text-align: center; transition: transform .2s, box-shadow .2s; border-radius: 20px; animation: rise .5s both; }
+  .tile:nth-child(2) { animation-delay: .07s; } .tile:nth-child(3) { animation-delay: .14s; } .tile:nth-child(4) { animation-delay: .21s; } .tile:nth-child(5) { animation-delay: .28s; }
+  .tile:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 0 2px var(--sky) inset, 0 0 40px rgba(95,216,255,.35); }
+  .tile .ic { width: 110px; height: 110px; margin: 0 auto 6px; }
+  .tile .t { font-weight: 900; font-size: 19px; letter-spacing: .08em; text-transform: uppercase; }
+  .tile .d { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .tile.primary { background: linear-gradient(160deg, rgba(95,216,255,.35), rgba(28,105,212,.35) 40%, rgba(5,18,49,.8)); border-color: var(--sky); }
+  .menu-hero { display: flex; align-items: flex-end; gap: 0; margin-bottom: -10px; height: 120px; }
+  .menu-hero .ic { width: 120px; height: 120px; animation: float 4s ease-in-out infinite; }
+  .menu-hero .ic:nth-child(2) { animation-delay: -1s; width: 140px; height: 140px; } .menu-hero .ic:nth-child(3) { animation-delay: -2s; }
+
+  /* login */
+  #v-login { align-items: center; justify-content: center; gap: 30px; }
+  .pinbox { padding: 30px; width: min(420px, 90vw); display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .pinbox .input { text-align: center; font-size: 26px; letter-spacing: .4em; }
+
+  /* panels (setup, settings, editor, history) */
+  .panel-wrap { flex: 1; overflow: auto; padding: 0 28px 28px; }
+  .panel { max-width: 1240px; margin: 0 auto; padding: 26px; }
+  .h1 { font-size: 30px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+  .h1 small { display: block; font-size: 13px; color: var(--sky); letter-spacing: .3em; margin-bottom: 4px; }
+  .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 16px 0 22px; }
+  .bcard { cursor: pointer; padding: 16px; border-radius: 16px; border: 1px solid rgba(95,216,255,.25); background: rgba(5,18,49,.6); transition: .15s; position: relative; }
+  .bcard:hover { border-color: var(--sky); }
+  .bcard.sel { border: 2px solid var(--sky); background: linear-gradient(160deg, rgba(95,216,255,.25), rgba(5,18,49,.7)); box-shadow: 0 0 30px rgba(95,216,255,.3); }
+  .bcard .nm { font-weight: 900; font-size: 20px; letter-spacing: .05em; }
+  .bcard .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .bcard .icons { display: flex; gap: 2px; margin-top: 8px; }
+  .bcard .icons > div { width: 34px; height: 34px; }
+  .bcard .badge { position: absolute; top: 12px; right: 12px; font-size: 11px; padding: 3px 8px; border-radius: 20px; background: rgba(95,216,255,.15); color: var(--sky); font-weight: 700; }
+  .slider { width: 100%; accent-color: var(--sky); }
+  .switch { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .switch input { width: 22px; height: 22px; accent-color: var(--sky); }
+  .secs { font-size: 40px; font-weight: 900; color: var(--sky); min-width: 90px; text-align: center; }
+
+  /* lobby */
+  #v-lobby .body { flex: 1; display: grid; grid-template-columns: minmax(360px, 34%) 1fr; gap: 30px; padding: 0 36px 30px; min-height: 0; }
+  .joinbox { padding: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+  .joinbox .qr { width: min(100%, 38vh); aspect-ratio: 1; background: #fff; border-radius: 16px; padding: 10px; box-shadow: 0 0 0 4px rgba(95,216,255,.6), 0 0 50px rgba(95,216,255,.45); }
+  .joinbox .qr svg { width: 100%; height: 100%; display: block; }
+  .joinbox .step { font-size: 15px; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; }
+  .joinbox .url { font-size: 18px; font-weight: 700; color: var(--ice); word-break: break-all; }
+  .joinbox .code { font-size: 64px; font-weight: 900; letter-spacing: .25em; color: var(--sky); text-shadow: 0 0 24px rgba(95,216,255,.7); line-height: 1; }
+  .lobby-right { display: flex; flex-direction: column; min-height: 0; }
+  .lobby-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .lobby-head .cnt { font-size: 28px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .lobby-head .cnt b { color: var(--sky); font-size: 42px; }
+  .players { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 18px; overflow: auto; padding: 10px; }
+  .pl { width: 150px; text-align: center; animation: pop .5s both; position: relative; }
+  .pl .av { width: 132px; height: 150px; margin: 0 auto; animation: float 3.5s ease-in-out infinite; }
+  .pl .nm { margin-top: 6px; font-weight: 800; font-size: 18px; background: rgba(5,18,49,.75); border: 1px solid rgba(95,216,255,.4); border-radius: 30px; padding: 4px 12px; display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl .x { position: absolute; top: 0; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--bad); color: #fff; font-weight: 900; cursor: pointer; display: none; }
+  .pl:hover .x { display: block; }
+  .pl.off { opacity: .4; }
+  .waiting { margin: auto; text-align: center; color: var(--muted); font-size: 22px; }
+  .waiting .spinner { width: 60px; height: 60px; border: 4px solid rgba(95,216,255,.2); border-top-color: var(--sky); border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite; }
+
+  /* game */
+  #v-game .gtop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px 30px 0; }
+  .qcount { justify-self: end; text-align: right; }
+  .qcount .n { font-size: 34px; font-weight: 900; } .qcount .n b { color: var(--sky); }
+  .qcount .g { font-size: 13px; letter-spacing: .25em; color: var(--muted); text-transform: uppercase; }
+  .timer { position: relative; width: 130px; height: 130px; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 54px; font-weight: 900; text-shadow: 0 0 20px rgba(95,216,255,.8); }
+  .timer.urgent .num { color: #ffb4bd; animation: pulse .5s infinite; }
+  .timer .lbl { position: absolute; left: 0; right: 0; bottom: -18px; text-align: center; font-size: 12px; letter-spacing: .3em; color: var(--sky); text-transform: uppercase; }
+  .gmid { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 0; padding: 0 30px; }
+  .gicon { width: min(34vh, 360px); height: min(34vh, 360px); animation: pop .6s both; }
+  .gicon .tm-icon { animation: float 4s ease-in-out infinite; }
+  .side { display: flex; flex-direction: column; gap: 10px; align-self: center; }
+  .side.left { align-items: flex-start; } .side.right { align-items: flex-end; }
+  .answered-ct { font-size: 18px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+  .answered-ct b { font-size: 46px; color: var(--ice); display: block; letter-spacing: 0; }
+  .strip { display: flex; justify-content: center; gap: 10px; padding: 0 30px 10px; flex-wrap: wrap; min-height: 96px; }
+  .chip { width: 78px; text-align: center; position: relative; transition: transform .25s, opacity .25s; }
+  .chip .av { width: 70px; height: 80px; margin: 0 auto; }
+  .chip .nm { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--steel); }
+  .chip.wait { opacity: .45; }
+  .chip.done { transform: translateY(-8px); } .chip.done .av { filter: drop-shadow(0 0 10px var(--sky)); }
+  .chip .mark { position: absolute; top: -4px; right: 2px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 900; animation: pop .3s; }
+  .chip .mark.ok { background: var(--ok); color: #031029; } .chip .mark.bad { background: var(--bad); color: #fff; } .chip .mark.sent { background: var(--sky); color: #031029; }
+  .chip .pts { font-size: 13px; font-weight: 900; color: var(--ok); }
+  .qarea { padding: 0 30px 66px; position: relative; }
+  .qarea::before { content: ''; position: absolute; left: 0; right: 0; top: 46px; height: 2px; background: linear-gradient(90deg, transparent, #5fd8ff 15%, #5fd8ff 85%, transparent); opacity: .5; }
+  .qbar { height: 96px; max-width: 1500px; margin: 0 auto 16px; }
+  .qbar .in { justify-content: center; text-align: center; font-size: clamp(20px, 2.2vw, 36px); font-weight: 800; line-height: 1.15; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; max-width: 1500px; margin: 0 auto; }
+  .answers.tf { grid-template-columns: 1fr 1fr; }
+  .ans { height: 72px; transition: opacity .35s, transform .35s, filter .35s; animation: rise .4s both; }
+  .ans:nth-child(2) { animation-delay: .08s; } .ans:nth-child(3) { animation-delay: .16s; } .ans:nth-child(4) { animation-delay: .24s; }
+  .ans .in { font-size: clamp(18px, 1.7vw, 28px); font-weight: 700; position: relative; padding-right: 90px; }
+  .ans .ct { position: absolute; right: 44px; font-weight: 900; font-size: 26px; color: var(--steel); }
+  .ans.correct { background: linear-gradient(180deg, #b6ffe6, #19d39a 50%, #b6ffe6); animation: pulse 1s 2; }
+  .ans.correct .in { background: linear-gradient(180deg, #19b884, #0b6e4f); }
+  .ans.dim { opacity: .35; filter: grayscale(.5); }
+  .ans.hide { visibility: hidden; }
+  .readmsg { text-align: center; font-size: 18px; letter-spacing: .35em; text-transform: uppercase; color: var(--sky); height: 22px; margin-bottom: 8px; }
+  .fact { max-width: 1100px; margin: 14px auto 0; text-align: center; font-size: 20px; color: var(--steel); animation: rise .5s; }
+  .fact b { color: var(--sky); }
+  .hostbar { position: fixed; right: 124px; bottom: 14px; z-index: 40; display: flex; gap: 10px; }
+
+  /* podium */
+  #v-podium { align-items: center; }
+  .pod-title { text-align: center; padding-top: 22px; }
+  .pod-title .t { font-size: 46px; font-weight: 900; font-style: italic; letter-spacing: .1em; text-transform: uppercase; }
+  .pod-title .s { color: var(--sky); letter-spacing: .3em; text-transform: uppercase; font-size: 15px; }
+  .podium { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 6vh; perspective: 900px; width: 100%; }
+  .step { width: min(24vw, 300px); display: flex; flex-direction: column; align-items: center; }
+  .step .who { text-align: center; margin-bottom: 32px; animation: pop .7s both; }
+  .step .who .av { width: min(14vw, 190px); height: min(16vw, 215px); margin: 0 auto; animation: float 3s ease-in-out infinite; }
+  .step .who .nm { font-weight: 900; font-size: clamp(18px, 1.8vw, 28px); margin-top: 4px; }
+  .step .who .sc { color: var(--sky); font-weight: 800; font-size: 20px; }
+  .step .who .plus { color: var(--ok); font-weight: 800; font-size: 15px; }
+  .step .block { width: 100%; position: relative; transform-style: preserve-3d; animation: grow .8s both; transform-origin: bottom; }
+  .step .block .front { height: 100%; display: grid; place-items: center; border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #3d8bff, #0d3c94 60%, #071d4d); border: 1px solid rgba(159,230,255,.6); box-shadow: inset 0 2px 0 rgba(255,255,255,.4), 0 0 40px rgba(28,105,212,.5); }
+  .step .block .top { position: absolute; left: 0; right: 0; top: -22px; height: 22px; background: linear-gradient(180deg, #bfe6ff, #5fa8ff); transform: skewX(-30deg) translateX(10px); transform-origin: bottom; border-radius: 4px 4px 0 0; opacity: .9; }
+  .step .block .rk { font-size: clamp(60px, 7vw, 120px); font-weight: 900; font-style: italic; background: linear-gradient(180deg, #fff, #9fc6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .step.p1 .block { height: 34vh; } .step.p2 .block { height: 24vh; animation-delay: .15s; } .step.p3 .block { height: 17vh; animation-delay: .3s; }
+  .step.p1 .block .front { background: linear-gradient(180deg, #ffe38a, #d9a21c 55%, #8a5d00); border-color: #fff1c2; box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 0 60px rgba(255,207,90,.5); }
+  .step.p1 .block .top { background: linear-gradient(180deg, #fff6d6, #ffd76a); }
+  .step.p2 .block .front { background: linear-gradient(180deg, #f2f6ff, #a9b8cf 55%, #5c6b82); border-color: #fff; }
+  .step.p2 .block .top { background: linear-gradient(180deg, #fff, #dfe7f5); }
+  .step.p3 .block .front { background: linear-gradient(180deg, #ffb98a, #c06a2b 55%, #6e3410); border-color: #ffd8bd; }
+  .step.p3 .block .top { background: linear-gradient(180deg, #ffe0c8, #f0a06a); }
+  .step.p1 .who { animation-delay: .9s; } .step.p2 .who { animation-delay: .6s; } .step.p3 .who { animation-delay: .4s; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .others { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 0 30px 22px; }
+  .others .o { display: flex; align-items: center; gap: 8px; background: rgba(5,18,49,.7); border: 1px solid rgba(95,216,255,.3); border-radius: 40px; padding: 4px 14px 4px 4px; font-weight: 700; }
+  .others .o .av { width: 38px; height: 44px; } .others .o .r { color: var(--sky); font-weight: 900; }
+  .crown { font-size: 54px; line-height: 1; filter: drop-shadow(0 0 12px rgba(255,207,90,.9)); animation: float 2s infinite; }
+
+  /* final */
+  #v-final .podium { padding-bottom: 4vh; }
+  .winner-banner { text-align: center; margin-top: 10px; animation: pop .8s 1.6s both; }
+  .winner-banner .t { font-size: 22px; letter-spacing: .4em; color: var(--gold); text-transform: uppercase; font-weight: 800; }
+  .winner-banner .n { font-size: clamp(44px, 5vw, 90px); font-weight: 900; font-style: italic; text-shadow: 0 0 30px rgba(255,207,90,.6); line-height: 1.05; }
+  #confetti { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  .drum { position: absolute; inset: 0; display: grid; place-items: center; z-index: 20; font-size: 60px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; color: var(--sky); text-shadow: 0 0 30px var(--sky); animation: pulse .4s infinite; }
+
+  /* editor */
+  .ed-layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+  .ed-blocks { display: flex; flex-direction: column; gap: 8px; }
+  .ed-blocks .b { padding: 12px 14px; border-radius: 12px; cursor: pointer; border: 1px solid rgba(95,216,255,.2); background: rgba(5,18,49,.55); font-weight: 800; display: flex; justify-content: space-between; }
+  .ed-blocks .b.sel { border-color: var(--sky); background: rgba(28,105,212,.35); }
+  .qcard { padding: 18px; border-radius: 16px; border: 1px solid rgba(95,216,255,.22); background: rgba(5,18,49,.6); margin-bottom: 14px; display: grid; grid-template-columns: 110px 1fr; gap: 18px; }
+  .qcard .ic { width: 110px; height: 110px; cursor: pointer; border-radius: 14px; background: rgba(2,8,20,.5); border: 1px dashed rgba(95,216,255,.35); }
+  .qcard .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qcard .opt { display: flex; align-items: center; gap: 8px; }
+  .qcard .opt input[type=radio] { width: 20px; height: 20px; accent-color: var(--ok); }
+  .qcard .opt .input { flex: 1; padding: 8px 10px; font-size: 15px; }
+  .qcard .opt.is-ok .input { border-color: var(--ok); box-shadow: 0 0 0 2px rgba(25,211,154,.25); }
+  .icon-picker { position: fixed; inset: 0; background: rgba(2,8,20,.8); z-index: 100; display: grid; place-items: center; }
+  .icon-picker .box { padding: 24px; max-width: 900px; width: 92vw; max-height: 86vh; overflow: auto; }
+  .icon-picker .gridi { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 14px; }
+  .icon-picker .it { cursor: pointer; text-align: center; padding: 8px; border-radius: 12px; border: 1px solid rgba(95,216,255,.2); font-size: 12px; color: var(--steel); }
+  .icon-picker .it:hover { border-color: var(--sky); background: rgba(28,105,212,.25); }
+  .icon-picker .it > div { width: 90px; height: 90px; margin: 0 auto; }
+
+  /* history */
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th { text-align: left; font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); padding: 10px; border-bottom: 1px solid rgba(95,216,255,.3); }
+  .tbl td { padding: 10px; border-bottom: 1px solid rgba(95,216,255,.12); }
+  .tbl tr.click { cursor: pointer; } .tbl tr.click:hover td { background: rgba(28,105,212,.2); }
+  .tbl .av { width: 40px; height: 46px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; }
+  .pill.finished { background: rgba(25,211,154,.18); color: var(--ok); } .pill.playing, .pill.lobby { background: rgba(240,164,60,.18); color: var(--d); }
+  .bar-mini { height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; min-width: 120px; }
+  .bar-mini i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), var(--sky)); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0; }
+  .stat { padding: 16px; border-radius: 14px; background: rgba(5,18,49,.6); border: 1px solid rgba(95,216,255,.22); }
+  .stat .v { font-size: 30px; font-weight: 900; color: var(--sky); } .stat .l { font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="glowL"></div><div class="glowR"></div><div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div><div class="beam b4"></div><div class="horizon"></div><div class="floor"></div><canvas class="dots" id="dots"></canvas></div>
+<canvas id="confetti"></canvas>
+
+<div id="app">
+  <!-- LOGIN -->
+  <section class="view hidden" id="v-login">
+    <div class="brand"><span class="l1">Tooling Management</span><span class="l2">Trivia</span><span class="bar"></span></div>
+    <div class="glass pinbox">
+      <div id="login-title" style="font-weight:800;letter-spacing:.12em;text-transform:uppercase">Acceso del administrador</div>
+      <div id="login-help" style="color:var(--muted);font-size:14px"></div>
+      <input class="input" id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      <input class="input hidden" id="pin2" type="password" inputmode="numeric" autocomplete="off" placeholder="Confirmar">
+      <button class="btn big" id="btn-login">Entrar</button>
+      <div id="login-err" style="color:var(--bad);min-height:20px"></div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="view hidden" id="v-menu">
+    <div class="menu-hero"><div class="ic" data-icon="pellets"></div><div class="ic" data-icon="machine"></div><div class="ic" data-icon="car"></div></div>
+    <div class="brand"><span class="l1">Tooling Management</span><span class="l2">Trivia</span><span class="bar"></span></div>
+    <div class="event"><div class="n" id="m-event"></div><div class="s" id="m-sub"></div></div>
+    <div class="menu-grid">
+      <div class="glass tile primary" data-go="setup"><div class="ic" data-icon="question"></div><div class="t">Nuevo juego</div><div class="d">Elegir grupo y abrir sala</div></div>
+      <a class="glass tile" href="/map" style="text-decoration:none;color:inherit;background:linear-gradient(160deg, rgba(25,211,154,.25), rgba(28,105,212,.3) 40%, rgba(5,18,49,.8));border-color:rgba(25,211,154,.6)"><div class="ic" data-icon="magnifier"></div><div class="t">Búsqueda en el mapa</div><div class="d">Encuentra los dispositivos</div></a>
+      <div class="glass tile" data-go="editor"><div class="ic" data-icon="pfmea"></div><div class="t">Preguntas</div><div class="d">Grupos y preguntas</div></div>
+      <div class="glass tile" data-go="history"><div class="ic" data-icon="inspection"></div><div class="t">Historial</div><div class="d">Juegos y ganadores</div></div>
+      <div class="glass tile" data-go="settings"><div class="ic" data-icon="maintenance"></div><div class="t">Ajustes</div><div class="d">Evento, tiempo, PIN</div></div>
+    </div>
+  </section>
+
+  <!-- SETUP NEW GAME -->
+  <section class="view hidden" id="v-setup">
+    <div class="topbar"><div class="mini-brand">Tooling Management <b>Trivia</b></div><button class="btn ghost sm" data-go="menu">◂ Menú</button></div>
+    <div class="panel-wrap"><div class="panel glass">
+      <h2 class="h1"><small>Paso 1</small>Elige el grupo de preguntas</h2>
+      <div class="blocks" id="setup-blocks"></div>
+      <div class="grid2">
+        <div class="field"><label>Nombre del evento</label><input class="input" id="s-event"></div>
+        <div class="field"><label>Subtítulo / tema</label><input class="input" id="s-sub"></div>
+      </div>
+      <div class="grid2" style="margin-top:18px;align-items:center">
+        <div class="field"><label>Segundos por pregunta</label>
+          <div class="row"><input type="range" class="slider" id="s-time" min="5" max="40" step="1" style="flex:1"><div class="secs" id="s-time-v">10</div></div></div>
+        <div class="row" style="gap:26px">
+          <label class="switch"><input type="checkbox" id="s-shuffle"> Mezclar orden de respuestas</label>
+          <label class="switch"><input type="checkbox" id="s-sound"> Sonido</label>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:22px"><button class="btn big cyan" id="btn-open">Abrir sala ▸</button></div>
+    </div></div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="view hidden" id="v-lobby">
+    <div class="topbar"><div class="mini-brand">Tooling Management <b>Trivia</b> · <span id="l-event"></span></div><div class="row"><span id="l-block" style="color:var(--muted);letter-spacing:.2em;text-transform:uppercase;font-weight:700"></span><button class="btn ghost sm" id="btn-lobby-back">◂ Menú</button></div></div>
+    <div class="body">
+      <div class="glass joinbox">
+        <div class="step">Escanea para jugar</div>
+        <div class="qr" id="l-qr"></div>
+        <div class="url" id="l-url"></div>
+        <div class="step">Código de sala</div>
+        <div class="code" id="l-code">----</div>
+      </div>
+      <div class="lobby-right">
+        <div class="lobby-head"><div class="cnt"><b id="l-count">0</b> jugadores</div><button class="btn big cyan" id="btn-start" disabled>Iniciar juego ▸</button></div>
+        <div class="glass players" id="l-players"><div class="waiting"><div class="spinner"></div>Esperando jugadores…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="view hidden" id="v-game">
+    <div class="gtop">
+      <div><div class="mini-brand">Tooling Management <b>Trivia</b></div><div style="color:var(--muted);font-size:13px;letter-spacing:.2em;text-transform:uppercase" id="g-event"></div></div>
+      <div class="timer" id="g-timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="rgba(5,18,49,.85)" stroke="rgba(95,216,255,.18)" stroke-width="9"/><circle id="g-ring" cx="60" cy="60" r="52" fill="none" stroke="url(#tm-cyan)" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" filter="url(#tm-glow)"/></svg><div class="num" id="g-num">10</div><div class="lbl" id="g-lbl"></div></div>
+      <div class="qcount"><div class="n">Pregunta <b id="g-qi">1</b>/<span id="g-qt">5</span></div><div class="g" id="g-block"></div></div>
+    </div>
+    <div class="gmid">
+      <div class="side left"><div class="answered-ct"><b id="g-answered">0/0</b>respondieron</div></div>
+      <div class="gicon" id="g-icon"></div>
+      <div class="side right" id="g-side-right"></div>
+    </div>
+    <div class="strip" id="g-strip"></div>
+    <div class="qarea">
+      <div class="readmsg" id="g-read"></div>
+      <div class="hexbar qbar"><div class="in" id="g-q"></div></div>
+      <div class="answers" id="g-answers"></div>
+      <div class="fact hidden" id="g-fact"></div>
+    </div>
+  </section>
+
+  <!-- PODIUM -->
+  <section class="view hidden" id="v-podium">
+    <div class="pod-title"><div class="s" id="p-sub"></div><div class="t">Top 3</div></div>
+    <div class="podium" id="p-podium"></div>
+    <div class="others" id="p-others"></div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="view hidden" id="v-final">
+    <div class="winner-banner" id="f-banner"></div>
+    <div class="podium" id="f-podium"></div>
+    <div class="others" id="f-others"></div>
+  </section>
+
+  <!-- EDITOR -->
+  <section class="view hidden" id="v-editor">
+    <div class="topbar"><div class="mini-brand">Tooling Management <b>Trivia</b> · Preguntas</div><button class="btn ghost sm" data-go="menu">◂ Menú</button></div>
+    <div class="panel-wrap"><div class="panel glass">
+      <div class="ed-layout">
+        <div><div class="ed-blocks" id="ed-blocks"></div><button class="btn ghost sm" style="margin-top:12px;width:100%" id="btn-add-block">+ Nuevo grupo</button></div>
+        <div id="ed-main"></div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view hidden" id="v-history">
+    <div class="topbar"><div class="mini-brand">Tooling Management <b>Trivia</b> · Historial</div><div class="row"><button class="btn ghost sm" id="btn-csv-all">Exportar CSV</button><button class="btn ghost sm" data-go="menu">◂ Menú</button></div></div>
+    <div class="panel-wrap"><div class="panel glass" id="h-main"></div></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view hidden" id="v-settings">
+    <div class="topbar"><div class="mini-brand">Tooling Management <b>Trivia</b> · Ajustes</div><button class="btn ghost sm" data-go="menu">◂ Menú</button></div>
+    <div class="panel-wrap"><div class="panel glass" style="max-width:820px">
+      <h2 class="h1"><small>Evento</small>Ajustes generales</h2>
+      <div class="grid2" style="margin-top:18px">
+        <div class="field"><label>Nombre del evento</label><input class="input" id="st-event"></div>
+        <div class="field"><label>Subtítulo / tema</label><input class="input" id="st-sub"></div>
+        <div class="field"><label>Segundos por pregunta (predeterminado)</label><input class="input" id="st-time" type="number" min="5" max="120"></div>
+        <div class="row" style="gap:24px;padding-top:22px"><label class="switch"><input type="checkbox" id="st-shuffle"> Mezclar respuestas</label><label class="switch"><input type="checkbox" id="st-sound"> Sonido</label></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" id="btn-save-settings">Guardar</button></div>
+      <h2 class="h1" style="margin-top:30px"><small>Seguridad</small>Cambiar PIN</h2>
+      <div class="grid2" style="margin-top:14px">
+        <div class="field"><label>PIN actual</label><input class="input" id="st-old" type="password"></div>
+        <div class="field"><label>PIN nuevo</label><input class="input" id="st-new" type="password"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn ghost" id="btn-logout">Cerrar sesión</button><button class="btn" id="btn-change-pin">Cambiar PIN</button></div>
+    </div></div>
+  </section>
+</div>
+
+<div class="corner"><button class="iconbtn" id="btn-sound" title="Sonido">🔊</button><button class="iconbtn" id="btn-fs" title="Pantalla completa">⛶</button></div>
+<div class="hostbar hidden" id="hostbar"><button class="btn ghost sm" id="btn-end">Terminar</button><button class="btn cyan" id="btn-next">Siguiente ▸</button></div>
+
+<script src="/shared.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = TM.esc;
+TM.injectDefs();
+$$('[data-icon]').forEach(el => el.innerHTML = TM.icon(el.dataset.icon));
+
+let PIN = localStorage.getItem('tm-pin') || '';
+let SETTINGS = {}, BLOCKS = [], selBlock = null;
+let ws = null, room = null, S = null, prevPhase = null, prevQ = -1, lastTick = -1, wsRetry = 0;
+let soundOn = localStorage.getItem('tm-sound') !== '0';
+const setSound = v => { soundOn = v; localStorage.setItem('tm-sound', v ? '1' : '0'); TM.sfx.setMuted(!v); $('#btn-sound').textContent = v ? '🔊' : '🔇'; };
+setSound(soundOn);
+document.addEventListener('pointerdown', () => TM.sfx.unlock(), { once: true });
+
+// ---------- api ----------
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'content-type': 'application/json', 'x-admin-pin': PIN, ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) { show('login'); throw new Error('auth'); }
+  if (!r.ok) throw new Error(data.error || 'Error');
+  return data;
+}
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+// ---------- views ----------
+function show(v) {
+  $$('.view').forEach(x => x.classList.toggle('hidden', x.id !== 'v-' + v));
+  $('#hostbar').classList.toggle('hidden', !['game', 'podium', 'final'].includes(v));
+  if (v === 'menu') renderMenu();
+  if (v === 'setup') renderSetup();
+  if (v === 'editor') renderEditor();
+  if (v === 'history') renderHistory();
+  if (v === 'settings') renderSettings();
+}
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { TM.sfx.pop(); show(g.dataset.go); } });
+
+// ---------- login ----------
+let setupMode = false;
+async function boot() {
+  const st = await fetch('/api/status').then(r => r.json());
+  if (!st.hasPin) {
+    setupMode = true;
+    $('#login-title').textContent = 'Primer uso: crea tu PIN';
+    $('#login-help').textContent = 'Este PIN protege el menú del administrador (mínimo 4 dígitos).';
+    $('#pin2').classList.remove('hidden'); $('#btn-login').textContent = 'Crear PIN';
+    return show('login');
+  }
+  if (PIN) { try { await api('/api/login'); return enter(); } catch { } }
+  show('login');
+}
+async function enter() {
+  SETTINGS = await api('/api/settings');
+  const resume = sessionStorage.getItem('tm-room');
+  if (resume) { try { const r = JSON.parse(resume); if (r && r.code) { return connectRoom(r.code); } } catch { } }
+  show('menu');
+}
+$('#btn-login').onclick = async () => {
+  const p = $('#pin').value.trim(); $('#login-err').textContent = '';
+  try {
+    if (setupMode) {
+      if (p !== $('#pin2').value.trim()) return $('#login-err').textContent = 'Los PIN no coinciden';
+      const r = await fetch('/api/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: p }) }).then(r => r.json());
+      if (r.error) return $('#login-err').textContent = r.error;
+    }
+    PIN = p; await api('/api/login'); localStorage.setItem('tm-pin', p); setupMode = false; enter();
+  } catch (e) { $('#login-err').textContent = 'PIN incorrecto'; }
+};
+$('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
+$('#pin2').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-login').click(); });
+
+// ---------- menu ----------
+function renderMenu() {
+  $('#m-event').textContent = SETTINGS.event_name || '';
+  $('#m-sub').textContent = SETTINGS.event_subtitle || '';
+}
+
+// ---------- setup ----------
+async function renderSetup() {
+  BLOCKS = await api('/api/blocks');
+  if (!selBlock || !BLOCKS.find(b => b.id === selBlock)) {
+    const sorted = [...BLOCKS].filter(b => b.questions.length).sort((a, b) => a.plays - b.plays || a.sort - b.sort);
+    selBlock = sorted[0]?.id || null;
+  }
+  $('#setup-blocks').innerHTML = BLOCKS.map(b => `<div class="bcard ${b.id === selBlock ? 'sel' : ''}" data-b="${b.id}">
+      <div class="badge">${b.plays ? `Jugado ${b.plays}×` : 'Nuevo'}</div>
+      <div class="nm">${esc(b.name)}</div><div class="meta">${b.questions.length} preguntas</div>
+      <div class="icons">${b.questions.slice(0, 6).map(q => `<div>${TM.icon(q.icon)}</div>`).join('')}</div></div>`).join('');
+  $$('#setup-blocks .bcard').forEach(el => el.onclick = () => { selBlock = +el.dataset.b; TM.sfx.pop(); renderSetupSel(); });
+  $('#s-event').value = SETTINGS.event_name || '';
+  $('#s-sub').value = SETTINGS.event_subtitle || '';
+  $('#s-time').value = SETTINGS.time_limit || 10; $('#s-time-v').textContent = $('#s-time').value + 's';
+  $('#s-shuffle').checked = SETTINGS.shuffle !== '0';
+  $('#s-sound').checked = soundOn;
+}
+function renderSetupSel() { $$('#setup-blocks .bcard').forEach(el => el.classList.toggle('sel', +el.dataset.b === selBlock)); }
+$('#s-time').oninput = () => $('#s-time-v').textContent = $('#s-time').value + 's';
+$('#s-sound').onchange = () => setSound($('#s-sound').checked);
+$('#btn-open').onclick = async () => {
+  if (!selBlock) return toast('Elige un grupo de preguntas');
+  const body = { block_id: selBlock, event_name: $('#s-event').value.trim(), event_subtitle: $('#s-sub').value.trim(), time_limit: +$('#s-time').value, shuffle: $('#s-shuffle').checked };
+  try {
+    await api('/api/settings', { method: 'PUT', body: { event_name: body.event_name, event_subtitle: body.event_subtitle, time_limit: body.time_limit, shuffle: body.shuffle ? 1 : 0 } });
+    SETTINGS = { ...SETTINGS, event_name: body.event_name, event_subtitle: body.event_subtitle, time_limit: String(body.time_limit), shuffle: body.shuffle ? '1' : '0' };
+    const r = await api('/api/games', { method: 'POST', body });
+    TM.sfx.whoosh();
+    connectRoom(r.code);
+  } catch (e) { toast(e.message); }
+};
+
+// ---------- live room ----------
+function connectRoom(code) {
+  room = code; sessionStorage.setItem('tm-room', JSON.stringify({ code }));
+  S = null; prevPhase = null; prevQ = -1;
+  const url = location.origin + '/play?c=' + code;
+  $('#l-qr').innerHTML = TM.qrSvg(url);
+  $('#l-url').textContent = location.host + '/play';
+  $('#l-code').textContent = code;
+  $('#l-players').innerHTML = '<div class="waiting"><div class="spinner"></div>Conectando…</div>';
+  show('lobby');
+  openWs();
+}
+function openWs() {
+  if (ws) { ws.onclose = null; try { ws.close(); } catch { } }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/${room}`);
+  ws.onopen = () => { wsRetry = 0; ws.send(JSON.stringify({ t: 'host', pin: PIN })); };
+  ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.t === 'state') onState(m); else if (m.t === 'error') { toast(m.msg); if (m.code === 'noroom') leaveRoom(); } };
+  ws.onclose = () => { if (room) setTimeout(openWs, Math.min(5000, 500 * ++wsRetry)); };
+}
+setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 20000);
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+function leaveRoom() { room = null; sessionStorage.removeItem('tm-room'); if (ws) { ws.onclose = null; ws.close(); ws = null; } stopConfetti(); show('menu'); }
+$('#btn-lobby-back').onclick = () => { if (!S || !S.players.length || confirm('¿Cerrar esta sala y volver al menú?')) leaveRoom(); };
+$('#btn-start').onclick = () => { TM.sfx.whoosh(); send({ t: 'start' }); };
+$('#btn-next').onclick = () => hostNext();
+$('#btn-end').onclick = () => { if (S && S.phase === 'final') return leaveRoom(); if (confirm('¿Terminar el juego ahora y mostrar resultados?')) send({ t: 'finish' }); };
+function hostNext() {
+  if (!S) return;
+  if (S.phase === 'lobby') { if (S.players.length) send({ t: 'start' }); return; }
+  if (S.phase === 'final') { leaveRoom(); show('setup'); return; }
+  send({ t: 'next' });
+}
+document.addEventListener('keydown', e => {
+  if (!room || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); hostNext(); }
+  if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+
+let dl = 0, dlPhase = null, rafId = 0;
+function onState(m) {
+  const phaseChanged = !S || m.phase !== S.phase || m.qIndex !== S.qIndex;
+  const prevPlayers = S ? S.players.length : 0;
+  S = m;
+  dl = performance.now() + (m.remainingMs || 0); dlPhase = m.phase;
+  if (m.phase === 'lobby') { renderLobby(prevPlayers); show('lobby'); }
+  else if (m.phase === 'read' || m.phase === 'answer' || m.phase === 'reveal') { if ($('#v-game').classList.contains('hidden')) show('game'); renderGame(phaseChanged); }
+  else if (m.phase === 'podium') { if (phaseChanged) { show('podium'); renderPodium(); } else renderPodium(true); }
+  else if (m.phase === 'final') { if (phaseChanged) { show('final'); renderFinal(); } }
+  $('#btn-next').textContent = { lobby: 'Iniciar ▸', read: 'Revelar ▸', answer: 'Revelar ▸', reveal: 'Ver podio ▸', podium: m.qIndex + 1 < m.total ? 'Siguiente pregunta ▸' : 'Resultados finales ▸', final: 'Nuevo juego ▸' }[m.phase];
+  $('#btn-end').textContent = m.phase === 'final' ? 'Menú' : 'Terminar';
+}
+
+function renderLobby(prevCount) {
+  $('#l-event').textContent = S.eventName || '';
+  $('#l-block').textContent = S.blockName || '';
+  $('#l-count').textContent = S.players.length;
+  $('#btn-start').disabled = !S.players.length;
+  if (!S.players.length) { $('#l-players').innerHTML = '<div class="waiting"><div class="spinner"></div>Esperando jugadores…</div>'; return; }
+  if (S.players.length > prevCount) TM.sfx.pop();
+  const box = $('#l-players');
+  const existing = new Map($$('#l-players .pl').map(el => [el.dataset.id, el]));
+  box.querySelector('.waiting')?.remove();
+  const ids = new Set(S.players.map(p => p.id));
+  existing.forEach((el, id) => { if (!ids.has(id)) el.remove(); });
+  for (const p of [...S.players].sort((a, b) => a.name.localeCompare(b.name))) {
+    let el = existing.get(p.id);
+    const html = `<button class="x" title="Quitar">×</button><div class="av">${TM.avatar(p.avatar, { name: p.name })}</div><div class="nm">${esc(p.name)}</div>`;
+    if (!el) { el = document.createElement('div'); el.className = 'pl'; el.dataset.id = p.id; box.appendChild(el); }
+    if (el.dataset.sig !== JSON.stringify([p.name, p.avatar])) { el.innerHTML = html; el.dataset.sig = JSON.stringify([p.name, p.avatar]); el.querySelector('.x').onclick = () => { if (confirm('¿Quitar a ' + p.name + '?')) send({ t: 'kick', pid: p.id }); }; }
+    el.classList.toggle('off', !p.connected);
+  }
+}
+
+function renderGame(changed) {
+  const q = S.question; if (!q) return;
+  $('#g-event').textContent = [S.eventName, S.eventSubtitle].filter(Boolean).join(' · ');
+  $('#g-qi').textContent = S.qIndex + 1; $('#g-qt').textContent = S.total; $('#g-block').textContent = S.blockName || '';
+  if (changed && S.phase === 'read') {
+    $('#g-icon').innerHTML = TM.icon(q.icon);
+    $('#g-icon').style.animation = 'none'; void $('#g-icon').offsetWidth; $('#g-icon').style.animation = '';
+    $('#g-q').textContent = q.text;
+    $('#g-fact').classList.add('hidden');
+    TM.sfx.whoosh();
+  }
+  if (changed || !$('#g-answers').children.length || $('#g-answers').dataset.q != S.qIndex) {
+    $('#g-q').textContent = q.text;
+    $('#g-icon').innerHTML || ($('#g-icon').innerHTML = TM.icon(q.icon));
+    const a = $('#g-answers'); a.dataset.q = S.qIndex;
+    a.className = 'answers' + (q.type === 'tf' ? ' tf' : '');
+    a.innerHTML = q.options.map((o, i) => `<div class="hexbar ans ${S.phase === 'read' ? 'hide' : ''}" data-i="${i}"><div class="in"><span class="letter L${i}">${'ABCD'[i]}</span><span>${esc(o)}</span><span class="ct"></span></div></div>`).join('');
+    if (S.phase === 'answer' && changed) TM.sfx.open();
+  }
+  $('#g-read').textContent = S.phase === 'read' ? 'Prepárate…' : S.phase === 'answer' ? '¡Responde en tu celular!' : '';
+  $('#g-timer').classList.remove('urgent');
+  $('#g-lbl').textContent = S.phase === 'read' ? 'listos' : S.phase === 'reveal' ? 'tiempo' : 'segundos';
+  // answered counter & strip
+  const answered = S.players.filter(p => p.answered).length;
+  $('#g-answered').textContent = answered + '/' + S.players.length;
+  $('#g-strip').innerHTML = S.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => {
+    let mark = '', cls = 'wait', pts = '';
+    if (S.phase === 'reveal') { cls = 'done'; mark = p.lastCorrect ? '<div class="mark ok">✓</div>' : '<div class="mark bad">✗</div>'; if (p.lastPoints) pts = `<div class="pts">+${p.lastPoints}</div>`; }
+    else if (p.answered) { cls = 'done'; mark = '<div class="mark sent">•</div>'; }
+    return `<div class="chip ${cls}">${mark}<div class="av">${TM.avatar(p.avatar, { name: p.name })}</div><div class="nm">${esc(p.name)}</div>${pts}</div>`;
+  }).join('');
+  if (S.phase === 'reveal') {
+    $$('#g-answers .ans').forEach((el, i) => {
+      el.classList.remove('hide');
+      el.classList.toggle('correct', i === q.correct);
+      el.classList.toggle('dim', i !== q.correct);
+      el.querySelector('.ct').textContent = (S.counts?.[i] ?? 0);
+    });
+    if (changed) { TM.sfx.reveal(); setTimeout(() => TM.sfx.correct(), 350); }
+    $('#g-num').textContent = '✓';
+    $('#g-ring').style.strokeDashoffset = 326.7;
+    if (q.fact) { $('#g-fact').innerHTML = '<b>¿Sabías que…?</b> ' + esc(q.fact); $('#g-fact').classList.remove('hidden'); }
+  }
+  cancelAnimationFrame(rafId); tickTimer();
+}
+function tickTimer() {
+  if (!S || !['read', 'answer'].includes(S.phase)) return;
+  const rem = Math.max(0, dl - performance.now());
+  const total = S.phase === 'answer' ? S.timeLimit * 1000 : 3500;
+  const secs = Math.ceil(rem / 1000);
+  $('#g-num').textContent = S.phase === 'read' ? '' : secs;
+  if (S.phase === 'read') $('#g-num').textContent = Math.max(1, secs);
+  $('#g-ring').style.strokeDashoffset = 326.7 * (1 - rem / total);
+  $('#g-timer').classList.toggle('urgent', S.phase === 'answer' && secs <= 3 && rem > 0);
+  if (S.phase === 'answer' && secs !== lastTick && rem > 0) { lastTick = secs; secs <= 3 ? TM.sfx.tickUrgent() : TM.sfx.tick(); }
+  if (S.phase === 'read' && rem <= 0 && !$('#g-answers .ans.hide')) { }
+  rafId = requestAnimationFrame(tickTimer);
+}
+// when answers open, reveal the bars (state message re-renders but keep the animation)
+
+function podiumHTML(top, withPlus) {
+  const order = [top[1], top[0], top[2]], cls = ['p2', 'p1', 'p3'], rk = [2, 1, 3];
+  return order.map((p, k) => `<div class="step ${cls[k]}">${p ? `<div class="who">${rk[k] === 1 ? '<div class="crown">👑</div>' : ''}<div class="av">${TM.avatar(p.avatar, { name: p.name })}</div><div class="nm">${esc(p.name)}</div><div class="sc">${p.score.toLocaleString('es-MX')} pts</div>${withPlus && p.lastPoints ? `<div class="plus">+${p.lastPoints}</div>` : ''}</div>` : '<div class="who" style="height:40px"></div>'}<div class="block"><div class="top"></div><div class="front"><div class="rk">${rk[k]}</div></div></div></div>`).join('');
+}
+function othersHTML(list, from) {
+  return list.map((p, i) => `<div class="o"><div class="av">${TM.avatar(p.avatar, { bg: true })}</div><span class="r">#${from + i}</span>${esc(p.name)} · ${p.score.toLocaleString('es-MX')}</div>`).join('');
+}
+function renderPodium(update) {
+  const r = S.players;
+  $('#p-sub').textContent = `Después de la pregunta ${S.qIndex + 1} de ${S.total}`;
+  $('#p-podium').innerHTML = podiumHTML(r.slice(0, 3), true);
+  $('#p-others').innerHTML = othersHTML(r.slice(3), 4);
+  if (!update) TM.sfx.fanfare();
+}
+function renderFinal() {
+  const r = S.players;
+  $('#f-podium').innerHTML = '';
+  $('#f-banner').innerHTML = '';
+  $('#f-others').innerHTML = '';
+  const drum = document.createElement('div'); drum.className = 'drum'; drum.textContent = 'Y el ganador es…';
+  $('#v-final').appendChild(drum); TM.sfx.drum();
+  setTimeout(() => {
+    drum.remove();
+    $('#f-banner').innerHTML = r[0] ? `<div class="t">🏆 Ganador 🏆</div><div class="n">${esc(r[0].name)}</div>` : '<div class="n">Sin jugadores</div>';
+    $('#f-podium').innerHTML = podiumHTML(r.slice(0, 3), false);
+    $('#f-others').innerHTML = othersHTML(r.slice(3), 4);
+    TM.sfx.fanfare(); startConfetti();
+  }, 1800);
+}
+
+// ---------- confetti ----------
+let confRaf = 0;
+function startConfetti() {
+  const c = $('#confetti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ['#5fd8ff', '#1c69d4', '#ffffff', '#ffcf5a', '#9fe6ff', '#2f6fd6'];
+  const P = Array.from({ length: 260 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height, w: 6 + Math.random() * 8, h: 8 + Math.random() * 12, vy: 2 + Math.random() * 4, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -.15 + Math.random() * .3, col: colors[Math.floor(Math.random() * colors.length)] }));
+  const t0 = performance.now();
+  cancelAnimationFrame(confRaf);
+  (function loop(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of P) { p.y += p.vy; p.x += p.vx + Math.sin((t + p.r * 100) / 400); p.r += p.vr; if (p.y > c.height + 20 && t - t0 < 7000) { p.y = -20; p.x = Math.random() * c.width; } x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r))); x.restore(); }
+    if (t - t0 < 11000) confRaf = requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+function stopConfetti() { cancelAnimationFrame(confRaf); const c = $('#confetti'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }
+
+// ---------- question editor ----------
+let edBlock = null;
+async function renderEditor() {
+  BLOCKS = await api('/api/blocks');
+  if (!edBlock || !BLOCKS.find(b => b.id === edBlock)) edBlock = BLOCKS[0]?.id;
+  $('#ed-blocks').innerHTML = BLOCKS.map(b => `<div class="b ${b.id === edBlock ? 'sel' : ''}" data-b="${b.id}"><span>${esc(b.name)}</span><span style="color:var(--muted)">${b.questions.length}</span></div>`).join('');
+  $$('#ed-blocks .b').forEach(el => el.onclick = () => { edBlock = +el.dataset.b; renderEditor(); });
+  const b = BLOCKS.find(x => x.id === edBlock);
+  if (!b) { $('#ed-main').innerHTML = '<p>No hay grupos todavía.</p>'; return; }
+  $('#ed-main').innerHTML = `<div class="row" style="margin-bottom:16px"><input class="input" id="ed-bname" value="${esc(b.name)}" style="flex:1;font-size:20px;font-weight:800"><button class="btn sm" id="ed-bsave">Renombrar</button><button class="btn danger sm" id="ed-bdel">Eliminar grupo</button></div>
+    <div id="ed-qs">${b.questions.map((q, i) => qCard(q, i)).join('')}</div>
+    <div class="row"><button class="btn ghost" id="ed-addmc">+ Pregunta opción múltiple</button><button class="btn ghost" id="ed-addtf">+ Pregunta verdadero / falso</button></div>`;
+  $('#ed-bsave').onclick = async () => { await api('/api/blocks/' + b.id, { method: 'PUT', body: { name: $('#ed-bname').value.trim() || b.name } }); toast('Grupo guardado'); renderEditor(); };
+  $('#ed-bdel').onclick = async () => { if (!confirm('¿Eliminar el grupo "' + b.name + '" y todas sus preguntas?')) return; await api('/api/blocks/' + b.id, { method: 'DELETE' }); edBlock = null; renderEditor(); };
+  $('#ed-addmc').onclick = () => addQ(b.id, 'mc');
+  $('#ed-addtf').onclick = () => addQ(b.id, 'tf');
+  $$('#ed-qs .qcard').forEach(card => wireQCard(card, b.questions.find(q => q.id === +card.dataset.id)));
+}
+function qCard(q, i) {
+  const n = q.type === 'tf' ? 2 : 4;
+  const opts = Array.from({ length: n }, (_, k) => q.options[k] ?? '');
+  return `<div class="qcard" data-id="${q.id}">
+    <div><div class="ic" title="Cambiar imagen">${TM.icon(q.icon)}</div><div style="text-align:center;font-size:11px;color:var(--muted);margin-top:4px">Toca para cambiar</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="row"><b style="color:var(--sky)">#${i + 1}</b><span style="font-size:12px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase">${q.type === 'tf' ? 'Verdadero / Falso' : 'Opción múltiple'}</span></div>
+      <textarea class="input q-text" rows="2">${esc(q.text)}</textarea>
+      <div class="opts">${opts.map((o, k) => `<label class="opt ${k === q.correct ? 'is-ok' : ''}"><input type="radio" name="c${q.id}" value="${k}" ${k === q.correct ? 'checked' : ''}><span class="letter L${k}" style="margin:0">${'ABCD'[k]}</span><input class="input q-opt" value="${esc(o)}" ${q.type === 'tf' ? 'readonly' : ''}></label>`).join('')}</div>
+      <input class="input q-fact" placeholder="Dato curioso opcional (se muestra al revelar la respuesta)" value="${esc(q.fact || '')}">
+      <div class="row" style="justify-content:flex-end"><span style="font-size:12px;color:var(--muted);flex:1">Marca con el círculo la respuesta correcta.</span><button class="btn danger sm q-del">Eliminar</button><button class="btn sm q-save">Guardar</button></div>
+    </div></div>`;
+}
+function wireQCard(card, q) {
+  let icon = q.icon;
+  card.querySelectorAll('input[type=radio]').forEach(r => r.onchange = () => card.querySelectorAll('.opt').forEach((o, k) => o.classList.toggle('is-ok', o.querySelector('input[type=radio]').checked)));
+  card.querySelector('.ic').onclick = () => pickIcon(name => { icon = name; card.querySelector('.ic').innerHTML = TM.icon(name); });
+  card.querySelector('.q-save').onclick = async () => {
+    const options = [...card.querySelectorAll('.q-opt')].map(i => i.value.trim());
+    const correct = +card.querySelector('input[type=radio]:checked').value;
+    const text = card.querySelector('.q-text').value.trim();
+    if (!text || options.some(o => !o)) return toast('Completa la pregunta y todas las respuestas');
+    await api('/api/questions/' + q.id, { method: 'PUT', body: { text, type: q.type, options, correct, icon, fact: card.querySelector('.q-fact').value.trim() } });
+    toast('Pregunta guardada ✓');
+  };
+  card.querySelector('.q-del').onclick = async () => { if (!confirm('¿Eliminar esta pregunta?')) return; await api('/api/questions/' + q.id, { method: 'DELETE' }); renderEditor(); };
+}
+async function addQ(blockId, type) {
+  await api('/api/questions', { method: 'POST', body: { block_id: blockId, type, text: 'Nueva pregunta', options: type === 'tf' ? ['Verdadero', 'Falso'] : ['Respuesta A', 'Respuesta B', 'Respuesta C', 'Respuesta D'], correct: 0, icon: 'question' } });
+  await renderEditor();
+  const cards = $$('#ed-qs .qcard'); cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth' });
+}
+$('#btn-add-block').onclick = async () => { const name = prompt('Nombre del nuevo grupo:', 'Grupo ' + (BLOCKS.length + 1)); if (!name) return; const r = await api('/api/blocks', { method: 'POST', body: { name } }); edBlock = r.id; renderEditor(); };
+function pickIcon(cb) {
+  const ov = document.createElement('div'); ov.className = 'icon-picker';
+  ov.innerHTML = `<div class="glass box"><div class="row" style="justify-content:space-between"><h2 class="h1" style="font-size:22px">Elige una imagen</h2><button class="btn ghost sm">Cerrar</button></div><div class="gridi">${Object.entries(TM.ICONS).map(([k, v]) => `<div class="it" data-k="${k}"><div>${TM.icon(k)}</div>${esc(v.label)}</div>`).join('')}</div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('button').onclick = () => ov.remove();
+  ov.onclick = e => { const it = e.target.closest('.it'); if (it) { cb(it.dataset.k); ov.remove(); } else if (e.target === ov) ov.remove(); };
+}
+
+// ---------- history ----------
+async function renderHistory() {
+  const games = await api('/api/games');
+  const fin = games.filter(g => g.status === 'finished');
+  const totalPlayers = fin.reduce((s, g) => s + (g.player_count || 0), 0);
+  $('#h-main').innerHTML = `<h2 class="h1"><small>Registro</small>Historial de juegos</h2>
+    <div class="stats"><div class="stat"><div class="v">${fin.length}</div><div class="l">Juegos terminados</div></div><div class="stat"><div class="v">${totalPlayers}</div><div class="l">Participaciones</div></div>
+    <div class="stat"><div class="v">${new Set(fin.map(g => g.event_name)).size}</div><div class="l">Eventos</div></div><div class="stat"><div class="v">${fin.length ? Math.round(totalPlayers / fin.length * 10) / 10 : 0}</div><div class="l">Jugadores por juego</div></div></div>
+    ${games.length ? `<table class="tbl"><thead><tr><th>Fecha</th><th>Evento</th><th>Grupo</th><th>Jugadores</th><th>Ganador</th><th>Estado</th></tr></thead><tbody>
+    ${games.map(g => `<tr class="click" data-id="${g.id}"><td>${fmtDate(g.created_at)}</td><td>${esc(g.event_name || '')}</td><td>${esc(g.block_name || '')}</td><td>${g.player_count || 0}</td><td>${g.winner_name ? '🏆 ' + esc(g.winner_name) : '—'}</td><td><span class="pill ${g.status}">${{ finished: 'Terminado', playing: 'Incompleto', lobby: 'Sin iniciar' }[g.status] || g.status}</span></td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted)">Todavía no hay juegos.</p>'}`;
+  $$('#h-main tr.click').forEach(tr => tr.onclick = () => renderGameDetail(+tr.dataset.id));
+}
+function fmtDate(s) { if (!s) return ''; const d = new Date(s.replace(' ', 'T') + 'Z'); return d.toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+async function renderGameDetail(id) {
+  const { game, players, answers } = await api('/api/games/' + id);
+  const qn = game.question_count || 0;
+  const byQ = {}; answers.forEach(a => { (byQ[a.q_index] = byQ[a.q_index] || { text: a.q_text, n: 0, ok: 0 }); byQ[a.q_index].n++; if (a.is_correct) byQ[a.q_index].ok++; });
+  $('#h-main').innerHTML = `<div class="row" style="justify-content:space-between"><h2 class="h1"><small>${esc(game.event_name || '')} · ${esc(game.block_name || '')}</small>${fmtDate(game.created_at)}</h2>
+    <div class="row"><button class="btn ghost sm" id="hd-back">◂ Historial</button><button class="btn ghost sm" id="hd-csv">Exportar CSV</button><button class="btn danger sm" id="hd-del">Eliminar</button></div></div>
+    <table class="tbl" style="margin-top:16px"><thead><tr><th>#</th><th></th><th>Jugador</th><th>Puntos</th><th>Correctas</th><th>Tiempo prom. (correctas)</th></tr></thead><tbody>
+    ${players.map((p, i) => `<tr><td><b style="color:var(--sky)">${p.rank || i + 1}</b></td><td><div class="av">${TM.avatar(JSON.parse(p.avatar || '{}'))}</div></td><td><b>${esc(p.name)}</b></td><td>${(p.score || 0).toLocaleString('es-MX')}</td><td>${p.correct}/${qn}</td><td>${p.correct ? (p.total_ms / p.correct / 1000).toFixed(1) + ' s' : '—'}</td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:26px;letter-spacing:.15em;text-transform:uppercase;font-size:14px;color:var(--sky)">Aciertos por pregunta</h3>
+    <table class="tbl"><tbody>${Object.entries(byQ).map(([i, q]) => `<tr><td style="width:40px"><b>${+i + 1}</b></td><td>${esc(q.text || '')}</td><td style="width:200px"><div class="bar-mini"><i style="width:${q.n ? q.ok / q.n * 100 : 0}%"></i></div></td><td style="width:70px">${q.n ? Math.round(q.ok / q.n * 100) : 0}%</td></tr>`).join('')}</tbody></table>`;
+  $('#hd-back').onclick = renderHistory;
+  $('#hd-del').onclick = async () => { if (!confirm('¿Eliminar este juego del historial?')) return; await api('/api/games/' + id, { method: 'DELETE' }); renderHistory(); };
+  $('#hd-csv').onclick = () => downloadCsv(`trivia_${game.id}.csv`, [['Evento', 'Grupo', 'Fecha', 'Lugar', 'Jugador', 'Puntos', 'Correctas', 'Preguntas']].concat(players.map((p, i) => [game.event_name, game.block_name, game.created_at, p.rank || i + 1, p.name, p.score, p.correct, qn])));
+}
+$('#btn-csv-all').onclick = async () => {
+  const games = await api('/api/games'); const rows = [['Juego', 'Evento', 'Grupo', 'Fecha', 'Lugar', 'Jugador', 'Puntos', 'Correctas', 'Preguntas']];
+  for (const g of games.filter(g => g.status === 'finished')) { const d = await api('/api/games/' + g.id); d.players.forEach((p, i) => rows.push([g.id, g.event_name, g.block_name, g.created_at, p.rank || i + 1, p.name, p.score, p.correct, g.question_count])); }
+  downloadCsv('trivia_historial.csv', rows);
+};
+function downloadCsv(name, rows) {
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click();
+}
+
+// ---------- settings ----------
+function renderSettings() {
+  $('#st-event').value = SETTINGS.event_name || ''; $('#st-sub').value = SETTINGS.event_subtitle || '';
+  $('#st-time').value = SETTINGS.time_limit || 10; $('#st-shuffle').checked = SETTINGS.shuffle !== '0'; $('#st-sound').checked = soundOn;
+}
+$('#btn-save-settings').onclick = async () => {
+  SETTINGS = await api('/api/settings', { method: 'PUT', body: { event_name: $('#st-event').value.trim(), event_subtitle: $('#st-sub').value.trim(), time_limit: Math.max(5, Math.min(120, +$('#st-time').value || 10)), shuffle: $('#st-shuffle').checked ? 1 : 0 } });
+  setSound($('#st-sound').checked); toast('Ajustes guardados ✓');
+};
+$('#btn-change-pin').onclick = async () => {
+  const r = await fetch('/api/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ oldPin: $('#st-old').value, pin: $('#st-new').value }) }).then(r => r.json());
+  if (r.error) return toast(r.error);
+  PIN = $('#st-new').value; localStorage.setItem('tm-pin', PIN); $('#st-old').value = $('#st-new').value = ''; toast('PIN actualizado ✓');
+};
+$('#btn-logout').onclick = () => { localStorage.removeItem('tm-pin'); PIN = ''; location.reload(); };
+
+// ---------- misc ----------
+function toggleFs() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+$('#btn-fs').onclick = toggleFs;
+$('#btn-sound').onclick = () => setSound(!soundOn);
+
+// floating particles
+(function particles() {
+  const c = $('#dots'), x = c.getContext('2d'); let W, H;
+  const resize = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; resize(); addEventListener('resize', resize);
+  const P = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 2, s: .0002 + Math.random() * .0006, a: .2 + Math.random() * .6 }));
+  (function loop() { x.clearRect(0, 0, W, H); for (const p of P) { p.y -= p.s; if (p.y < 0) { p.y = 1; p.x = Math.random(); } x.beginPath(); x.arc(p.x * W, p.y * H, p.r, 0, 7); x.fillStyle = `rgba(159,230,255,${p.a})`; x.fill(); } requestAnimationFrame(loop); })();
+})();
+
+boot().catch(e => { document.body.insertAdjacentHTML('beforeend', `<div class="toast">${esc(e.message)}</div>`); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name = "tm-trivia"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "TriviaRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TriviaRoom"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tm-trivia"
+database_id = "555e0eb6-e062-4cf8-8319-9af0bd9b8fb8"

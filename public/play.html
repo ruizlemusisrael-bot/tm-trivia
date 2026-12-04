@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#051231">
+<title>Tooling Management Trivia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { overflow: auto; -webkit-tap-highlight-color: transparent; }
+  .stage .floor { height: 45%; }
+  #app { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+  .scr { flex: 1; display: flex; flex-direction: column; gap: 14px; animation: rise .35s; }
+  .head { display: flex; align-items: center; justify-content: space-between; }
+  .mini { font-weight: 900; font-style: italic; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; color: var(--steel); }
+  .mini b { color: var(--sky); }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .brand .l1 { font-size: 15px; } .brand .l2 { font-size: 64px; } .brand .bar { width: 70%; }
+  .codein { font-size: 40px; text-align: center; letter-spacing: .4em; text-transform: uppercase; font-weight: 900; width: 100%; max-width: 300px; }
+  .err { color: var(--bad); min-height: 20px; }
+
+  /* avatar builder */
+  .preview { width: 190px; height: 215px; margin: 0 auto; animation: float 3.5s ease-in-out infinite; }
+  .namein { text-align: center; font-size: 22px; font-weight: 800; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; padding: 8px 13px; border-radius: 20px; border: 1px solid rgba(95,216,255,.3); background: rgba(5,18,49,.6); color: var(--steel); font-weight: 800; font-size: 13px; letter-spacing: .05em; }
+  .tab.on { background: var(--blue); color: #fff; border-color: var(--sky); box-shadow: 0 0 14px rgba(95,216,255,.5); }
+  .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .opt { border-radius: 14px; border: 2px solid rgba(95,216,255,.18); background: rgba(5,18,49,.55); padding: 4px; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; color: var(--steel); }
+  .opt .mini-av { width: 100%; aspect-ratio: 200/230; }
+  .opt.on { border-color: var(--sky); background: rgba(28,105,212,.35); box-shadow: 0 0 14px rgba(95,216,255,.45); }
+  .swatch { aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); }
+  .swatch.on { border-color: #fff; box-shadow: 0 0 0 3px var(--sky); }
+  .colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 4px; }
+  .actions { display: flex; gap: 10px; }
+  .actions .btn { flex: 1; }
+
+  /* waiting */
+  .me-av { width: 170px; height: 195px; animation: float 3s ease-in-out infinite; }
+  .big { font-size: 28px; font-weight: 900; letter-spacing: .04em; }
+  .sub { color: var(--muted); font-size: 15px; letter-spacing: .1em; }
+  .look { font-size: 14px; letter-spacing: .3em; color: var(--sky); text-transform: uppercase; font-weight: 800; }
+
+  /* question */
+  .qtop { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .qtop .n { color: var(--sky); }
+  .tbar { height: 10px; border-radius: 10px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .tbar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--sky), var(--blue)); border-radius: 10px; box-shadow: 0 0 12px var(--sky); }
+  .tbar.urgent i { background: linear-gradient(90deg, #ff9aa5, var(--bad)); }
+  .qtext { font-size: 20px; font-weight: 800; line-height: 1.25; padding: 14px 16px; text-align: center; }
+  .choices { display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: center; }
+  .choice { display: flex; align-items: center; text-align: left; gap: 0; min-height: 70px; padding: 12px 14px; border-radius: 16px; border: 2px solid rgba(159,230,255,.45); background: linear-gradient(180deg, #1e5fc4, #0a2a6c); color: #fff; font-size: 18px; font-weight: 800; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .1s; }
+  .choice:active { transform: scale(.97); }
+  .choice .letter { font-size: 18px; }
+  .choices.tf .choice { min-height: 110px; font-size: 24px; justify-content: center; }
+  .choice.picked { border-color: #fff; box-shadow: 0 0 0 3px var(--sky), 0 0 24px rgba(95,216,255,.7); }
+  .choice.faded { opacity: .35; }
+
+  .result { font-size: 64px; line-height: 1; }
+  .rbadge { width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; font-size: 70px; font-weight: 900; animation: pop .5s; }
+  .rbadge.ok { background: radial-gradient(circle at 35% 30%, #b6ffe6, #19d39a 60%, #0b6e4f); box-shadow: 0 0 50px rgba(25,211,154,.7); color: #04301f; }
+  .rbadge.bad { background: radial-gradient(circle at 35% 30%, #ffc2c9, #ff5b6b 60%, #8a1020); box-shadow: 0 0 50px rgba(255,91,107,.6); color: #fff; }
+  .rbadge.none { background: radial-gradient(circle at 35% 30%, #cfd8e6, #6b7a92 60%, #2a3446); color: #fff; font-size: 54px; }
+  .pts { font-size: 40px; font-weight: 900; color: var(--ok); text-shadow: 0 0 20px rgba(25,211,154,.6); }
+  .rank { font-size: 22px; font-weight: 800; }
+  .rank b { color: var(--sky); font-size: 34px; }
+  .scorebox { padding: 10px 20px; border-radius: 40px; font-weight: 800; }
+  .top3 { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 360px; }
+  .top3 .r { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 40px; background: rgba(5,18,49,.7); border: 1px solid rgba(95,216,255,.3); font-weight: 800; }
+  .top3 .r .av { width: 44px; height: 50px; }
+  .top3 .r .m { font-size: 22px; }
+  .top3 .r .s { margin-left: auto; color: var(--sky); }
+  .top3 .r.me { border-color: var(--gold); box-shadow: 0 0 14px rgba(255,207,90,.4); }
+  .trophy { font-size: 90px; filter: drop-shadow(0 0 30px rgba(255,207,90,.9)); animation: float 2s infinite; }
+  #confetti { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+  /* map hunt */
+  .hunt { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #020814; }
+  .hunt-top { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) 12px 8px; background: linear-gradient(180deg, #0a2155, #051231); border-bottom: 1px solid rgba(95,216,255,.35); }
+  .hunt-top .card { width: 64px; height: 44px; border-radius: 8px; background: #d9f1ff; display: grid; place-items: center; flex: none; padding: 2px; }
+  .hunt-top .card img { max-width: 100%; max-height: 100%; }
+  .hunt-top .nm { font-weight: 900; font-size: 15px; line-height: 1.1; flex: 1; }
+  .hunt-top .nm small { display: block; color: var(--sky); font-size: 11px; letter-spacing: .15em; text-transform: uppercase; }
+  .hunt-top .prog { font-weight: 900; font-size: 22px; color: var(--sky); flex: none; text-align: right; }
+  .hunt-top .prog small { display: block; font-size: 11px; color: var(--muted); }
+  .hunt .tbar { border-radius: 0; height: 6px; }
+  .viewport { position: relative; flex: 1; overflow: hidden; touch-action: none; background: #020814; }
+  .viewport .layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .viewport .layer img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .mk { position: absolute; width: 0; height: 0; pointer-events: none; }
+  .mk i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--ok); box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 0 18px var(--ok); animation: pop .4s; }
+  .mk.miss i { border-color: var(--bad); box-shadow: 0 0 18px var(--bad); animation: pop .3s; }
+  .mk.miss i::before, .mk.miss i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 4px; background: var(--bad); transform: translate(-50%,-50%) rotate(45deg); border-radius: 2px; }
+  .mk.miss i::after { transform: translate(-50%,-50%) rotate(-45deg); }
+  .lock { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(120,10,25,.35); pointer-events: none; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px #000; }
+  .hint { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(5,18,49,.85); border: 1px solid rgba(95,216,255,.4); padding: 8px 14px; border-radius: 30px; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+  .zoombtns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .zoombtns button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(95,216,255,.5); background: rgba(5,18,49,.85); color: #fff; font-size: 22px; font-weight: 900; }
+  .devcard { width: 200px; height: 130px; border-radius: 18px; background: #d9f1ff; display: grid; place-items: center; padding: 10px; box-shadow: 0 0 0 3px var(--sky), 0 0 40px rgba(95,216,255,.5); animation: pop .5s; }
+  .devcard img { max-width: 100%; max-height: 100%; }
+  .infobox { text-align: left; padding: 12px 14px; border-radius: 14px; font-size: 15px; line-height: 1.35; width: 100%; max-width: 380px; }
+  .infobox b { display: block; font-size: 12px; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 4px; }
+  .infobox.on { background: rgba(25,211,154,.14); border: 1px solid rgba(25,211,154,.5); } .infobox.on b { color: var(--ok); }
+  .infobox.off { background: rgba(255,91,107,.12); border: 1px solid rgba(255,91,107,.45); } .infobox.off b { color: #ff9aa5; }
+  .conn { position: fixed; top: 0; left: 0; right: 0; background: var(--d); color: #2a1600; text-align: center; font-weight: 800; font-size: 13px; padding: 4px; z-index: 50; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="glowL"></div><div class="glowR"></div><div class="beam b1"></div><div class="beam b3"></div><div class="horizon"></div><div class="floor"></div></div>
+<canvas id="confetti"></canvas>
+<div class="conn hidden" id="conn">Reconectando…</div>
+<div id="app"></div>
+
+<script src="/shared.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = TM.esc, app = $('#app');
+TM.injectDefs();
+const params = new URLSearchParams(location.search);
+let code = (params.get('c') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+let ws = null, S = null, retry = 0, joined = false, profileNeeded = false, myChoice = null, raf = 0, dl = 0, lastKey = '';
+let profile = JSON.parse(localStorage.getItem('tm-profile') || 'null') || { name: '', avatar: TM.randomAvatar() };
+const saveProfile = () => localStorage.setItem('tm-profile', JSON.stringify(profile));
+const pidKey = c => 'tm-pid-' + c;
+function pid() { let p = localStorage.getItem(pidKey(code)); if (!p) { p = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now()); localStorage.setItem(pidKey(code), p); } return p; }
+const head = () => `<div class="head"><div class="mini">Tooling Management <b>Trivia</b></div><div class="mini">${code ? 'Sala ' + code : ''}</div></div>`;
+document.addEventListener('pointerdown', () => TM.sfx.unlock(), { once: true });
+
+// ---------------- screens ----------------
+function screenCode(err) {
+  app.innerHTML = `<div class="scr">${head()}<div class="center">
+    <div class="brand"><span class="l1">Tooling Management</span><span class="l2">Trivia</span><span class="bar"></span></div>
+    <div class="look" style="margin-top:20px">Código de sala</div>
+    <input class="input codein" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" value="${esc(code)}">
+    <div class="err">${esc(err || '')}</div>
+    <button class="btn big" id="go">Entrar ▸</button></div></div>`;
+  $('#code').focus();
+  $('#go').onclick = async () => {
+    const c = $('#code').value.toUpperCase().replace(/[^A-Z]/g, '');
+    if (c.length !== 4) return screenCode('El código tiene 4 letras');
+    const r = await fetch('/api/room?c=' + c).then(r => r.json()).catch(() => ({}));
+    if (!r.ok) return screenCode('No encontramos esa sala');
+    code = c; history.replaceState(null, '', '/play?c=' + c); connect();
+  };
+  $('#code').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+}
+
+const TABS = [
+  ['skin', 'Piel', 'color'], ['hair', 'Peinado', 'part'], ['hairColor', 'Color', 'color'], ['eyes', 'Ojos', 'part'], ['mouth', 'Boca', 'part'],
+  ['glasses', 'Lentes', 'part'], ['beard', 'Barba', 'part'], ['hat', 'Accesorio', 'part'], ['bg', 'Fondo', 'color']
+];
+let tab = 'hair';
+function screenBuilder() {
+  const a = profile.avatar;
+  app.innerHTML = `<div class="scr">${head()}
+    <div style="text-align:center"><div class="look">Crea tu personaje</div></div>
+    <div class="preview" id="pv"></div>
+    <input class="input namein" id="name" maxlength="16" placeholder="Tu nombre" value="${esc(profile.name)}" autocomplete="off">
+    <div class="tabs" id="tabs">${TABS.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-k="${k}">${l}</button>`).join('')}</div>
+    <div id="opts"></div>
+    <div class="err" id="err"></div>
+    <div class="actions"><button class="btn ghost" id="rnd">🎲 Al azar</button><button class="btn cyan" id="join">¡Listo! ▸</button></div></div>`;
+  const pv = () => $('#pv').innerHTML = TM.avatar(profile.avatar, { name: $('#name').value.trim() });
+  const opts = () => {
+    const [k, , kind] = TABS.find(t => t[0] === tab);
+    const vals = TM.AV[k];
+    if (kind === 'color') $('#opts').innerHTML = `<div class="colors">${vals.map(v => `<button class="swatch ${a[k] === v ? 'on' : ''}" data-v="${v}" style="background:${v}"></button>`).join('')}</div>`;
+    else $('#opts').innerHTML = `<div class="opts">${vals.map(v => `<button class="opt ${a[k] === v ? 'on' : ''}" data-v="${v}"><div class="mini-av">${TM.avatar({ ...a, [k]: v }, { bg: false })}</div>${esc(TM.AV_LABELS[k]?.[v] || v)}</button>`).join('')}</div>`;
+    $$('#opts [data-v]').forEach(b => b.onclick = () => { a[k] = b.dataset.v; TM.sfx.pop(); pv(); opts(); });
+  };
+  $$('#tabs .tab').forEach(b => b.onclick = () => { tab = b.dataset.k; $$('#tabs .tab').forEach(x => x.classList.toggle('on', x === b)); opts(); });
+  $('#name').oninput = pv;
+  $('#rnd').onclick = () => { profile.avatar = Object.assign(a, TM.randomAvatar()); TM.sfx.pop(); pv(); opts(); };
+  $('#join').onclick = () => {
+    const name = $('#name').value.trim();
+    if (!name) { $('#err').textContent = 'Escribe tu nombre'; $('#name').focus(); return; }
+    profile.name = name; saveProfile();
+    send({ t: 'join', pid: pid(), name, avatar: profile.avatar });
+    joined = true; profileNeeded = false; TM.sfx.whoosh();
+    app.innerHTML = `<div class="scr">${head()}<div class="center"><div class="spinner" style="width:50px;height:50px;border:4px solid rgba(95,216,255,.2);border-top-color:var(--sky);border-radius:50%;animation:spin 1s linear infinite"></div></div></div>`;
+  };
+  pv(); opts();
+}
+
+function render() {
+  if (!S) return;
+  const me = S.me;
+  const key = [S.phase, S.qIndex, me.answered, S.phase === 'lobby' ? me.name + JSON.stringify(me.avatar) : ''].join('|');
+  if (S.mode === 'map' && S.phase === 'answer' && !me.answered && document.querySelector('.hunt')) { lastKey = key; return; }
+  if (key === lastKey && S.phase !== 'lobby') return;
+  lastKey = key;
+  cancelAnimationFrame(raf);
+  if (S.mode === 'map' && S.phase !== 'lobby') return renderMap();
+  const av = TM.avatar(me.avatar, { name: me.name });
+  if (S.phase === 'lobby') {
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="me-av">${av}</div><div class="big">¡Estás dentro, ${esc(me.name)}!</div>
+      <div class="look">Mira la pantalla</div><div class="sub">El juego empieza en un momento…</div>
+      <button class="btn ghost sm" id="edit">✎ Editar personaje</button></div></div>`;
+    $('#edit').onclick = () => { joined = false; screenBuilder(); };
+  } else if (S.phase === 'read') {
+    myChoice = null;
+    app.innerHTML = `<div class="scr">${head()}<div class="qtop"><span>Pregunta <span class="n">${S.qIndex + 1}</span>/${S.total}</span><span>${me.score.toLocaleString('es-MX')} pts</span></div>
+      <div class="center"><div class="look">Prepárate…</div><div class="glass qtext">${esc(S.question.text)}</div><div class="result" id="cd">3</div></div></div>`;
+    dl = performance.now() + S.remainingMs;
+    (function cd() { const r = Math.max(0, dl - performance.now()); const el = $('#cd'); if (el) el.textContent = Math.max(1, Math.ceil(r / 1000)); if (r > 0) raf = requestAnimationFrame(cd); })();
+  } else if (S.phase === 'answer' && !me.answered) {
+    const q = S.question;
+    app.innerHTML = `<div class="scr">${head()}<div class="qtop"><span>Pregunta <span class="n">${S.qIndex + 1}</span>/${S.total}</span><span id="secs"></span></div>
+      <div class="tbar" id="tb"><i id="ti"></i></div>
+      <div class="glass qtext">${esc(q.text)}</div>
+      <div class="choices ${q.type === 'tf' ? 'tf' : ''}">${q.options.map((o, i) => `<button class="choice" data-i="${i}"><span class="letter L${i}">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+    $$('.choice').forEach(b => b.onclick = () => {
+      if (myChoice !== null) return;
+      myChoice = +b.dataset.i; b.classList.add('picked'); $$('.choice').forEach(x => x !== b && x.classList.add('faded'));
+      navigator.vibrate?.(30); TM.sfx.pop();
+      send({ t: 'answer', q: S.qIndex, choice: myChoice });
+    });
+    dl = performance.now() + S.remainingMs; const total = S.timeLimit * 1000;
+    (function tick() { const r = Math.max(0, dl - performance.now()); const ti = $('#ti'); if (!ti) return; ti.style.width = (r / total * 100) + '%'; $('#tb').classList.toggle('urgent', r < 3000); $('#secs').textContent = Math.ceil(r / 1000) + ' s'; if (r > 0) raf = requestAnimationFrame(tick); })();
+  } else if (S.phase === 'answer' && me.answered) {
+    const i = me.choice ?? myChoice;
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      ${i != null ? `<span class="letter L${i}" style="font-size:44px;margin:0">${'ABCD'[i]}</span>` : ''}
+      <div class="big">¡Respuesta enviada!</div><div class="sub">${i != null ? esc(S.question.options[i]) : ''}</div>
+      <div class="look" style="margin-top:20px">Esperando a los demás…</div></div></div>`;
+  } else if (S.phase === 'reveal') {
+    const ok = me.lastCorrect, none = me.choice == null && !ok;
+    const q = S.question;
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="rbadge ${ok ? 'ok' : none ? 'none' : 'bad'}">${ok ? '✓' : none ? '⏱' : '✗'}</div>
+      <div class="big">${ok ? '¡Correcto!' : none ? 'Sin respuesta' : 'Incorrecto'}</div>
+      ${ok ? `<div class="pts">+${me.lastPoints}</div>` : `<div class="sub">Respuesta correcta:<br><b style="color:var(--ice);font-size:18px">${esc(q.options[q.correct])}</b></div>`}
+      <div class="rank">Vas en el lugar <b>#${me.rank}</b> de ${me.players}</div>
+      <div class="glass scorebox">${me.score.toLocaleString('es-MX')} pts</div></div></div>`;
+    navigator.vibrate?.(ok ? [40, 60, 40] : 200);
+    ok ? TM.sfx.correct() : TM.sfx.wrong();
+  } else if (S.phase === 'podium') {
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="look">Top 3</div>${top3(S.top, me)}
+      <div class="rank" style="margin-top:10px">Tú: lugar <b>#${me.rank}</b> · ${me.score.toLocaleString('es-MX')} pts</div>
+      <div class="sub">${S.qIndex + 1 < S.total ? 'Siguiente pregunta en breve…' : 'Resultados finales en breve…'}</div></div></div>`;
+  } else if (S.phase === 'final') {
+    const win = me.rank === 1;
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      ${win ? '<div class="trophy">🏆</div><div class="big" style="color:var(--gold)">¡GANASTE!</div>' : me.rank <= 3 ? `<div class="trophy">${['', '🥇', '🥈', '🥉'][me.rank]}</div><div class="big">¡Podio!</div>` : `<div class="me-av">${av}</div>`}
+      <div class="rank">Lugar final <b>#${me.rank}</b> de ${me.players}</div>
+      <div class="glass scorebox">${me.score.toLocaleString('es-MX')} pts · ${me.correct}/${S.total} correctas</div>
+      ${top3(S.top, me)}
+      <div class="sub" style="margin-top:8px">¡Gracias por participar!<br>${esc(S.eventName || '')}</div></div></div>`;
+    if (me.rank <= 3) confetti();
+    TM.sfx.fanfare();
+  }
+}
+// ---------------- map game ----------------
+const MAP_SRC = '/mapa/map.jpg', MAP_W = 1672, MAP_H = 820;
+let view = null;
+function renderMap() {
+  const me = S.me, q = S.question;
+  const av = TM.avatar(me.avatar, { name: me.name });
+  if (S.phase === 'read') {
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="look">Ronda ${S.qIndex + 1} de ${S.total} · Busca</div>
+      <div class="devcard"><img src="${esc(q.card)}" alt=""></div>
+      <div class="big">${esc(q.text)}</div>
+      ${q.total > 1 ? `<div class="sub">Encuentra los <b style="color:var(--sky)">${q.total}</b> lugares donde aparece</div>` : ''}
+      <div class="result" id="cd">3</div></div></div>`;
+    dl = performance.now() + S.remainingMs;
+    (function cd() { const r = Math.max(0, dl - performance.now()); const el = $('#cd'); if (el) el.textContent = Math.max(1, Math.ceil(r / 1000)); if (r > 0) raf = requestAnimationFrame(cd); })();
+    new Image().src = MAP_SRC;
+  } else if (S.phase === 'answer' && !me.answered) {
+    huntScreen();
+  } else if (S.phase === 'answer' && me.answered) {
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="rbadge ok">✓</div><div class="big">¡Lo encontraste!</div>
+      <div class="rank">Llegaste <b>#${me.finishers ? Math.min(me.finishers, me.players) : 1}</b></div>
+      <div class="look" style="margin-top:16px">Esperando a los demás…</div></div></div>`;
+  } else if (S.phase === 'reveal') {
+    const ok = me.lastCorrect, part = !ok && me.lastFound > 0;
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="rbadge ${ok ? 'ok' : part ? 'none' : 'bad'}">${ok ? '✓' : part ? '½' : '✗'}</div>
+      <div class="big">${ok ? '¡Encontrado!' : part ? `Encontraste ${me.lastFound} de ${me.lastTotal}` : 'No lo encontraste'}</div>
+      ${me.lastPoints ? `<div class="pts">+${me.lastPoints}</div>` : ''}
+      <div class="devcard" style="width:150px;height:96px"><img src="${esc(q.card)}" alt=""></div>
+      <div class="infobox on"><b>✓ Con ${esc(q.text)}</b>${esc(q.advantage || '')}</div>
+      <div class="infobox off"><b>⚠ Sin este dispositivo</b>${esc(q.risk || '')}</div>
+      <div class="rank">Vas en el lugar <b>#${me.rank}</b> de ${me.players}</div></div></div>`;
+    navigator.vibrate?.(ok ? [40, 60, 40] : 200);
+    ok ? TM.sfx.correct() : TM.sfx.wrong();
+  } else if (S.phase === 'podium') {
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      <div class="look">Top 3</div>${top3(S.top, me)}
+      <div class="rank" style="margin-top:10px">Tú: lugar <b>#${me.rank}</b> · ${me.score.toLocaleString('es-MX')} pts</div>
+      <div class="sub">${S.qIndex + 1 < S.total ? 'Siguiente ronda en breve…' : 'Resultados finales en breve…'}</div></div></div>`;
+  } else if (S.phase === 'final') {
+    const win = me.rank === 1;
+    app.innerHTML = `<div class="scr">${head()}<div class="center">
+      ${win ? '<div class="trophy">🏆</div><div class="big" style="color:var(--gold)">¡GANASTE!</div>' : me.rank <= 3 ? `<div class="trophy">${['', '🥇', '🥈', '🥉'][me.rank]}</div><div class="big">¡Podio!</div>` : `<div class="me-av">${av}</div>`}
+      <div class="rank">Lugar final <b>#${me.rank}</b> de ${me.players}</div>
+      <div class="glass scorebox">${me.score.toLocaleString('es-MX')} pts · ${me.correct}/${S.total} dispositivos</div>
+      ${top3(S.top, me)}
+      <div class="sub" style="margin-top:8px">¡Gracias por participar!<br>${esc(S.eventName || '')}</div></div></div>`;
+    if (me.rank <= 3) confetti();
+    TM.sfx.fanfare();
+  }
+}
+
+function huntScreen() {
+  const me = S.me, q = S.question;
+  app.innerHTML = `<div class="hunt">
+    <div class="hunt-top"><div class="card"><img src="${esc(q.card)}" alt=""></div><div class="nm"><small>Busca</small>${esc(q.text)}</div><div class="prog"><span id="hp">${me.found.length}/${q.total}</span><small id="hs"></small></div></div>
+    <div class="tbar" id="tb"><i id="ti"></i></div>
+    <div class="viewport" id="vp"><div class="layer" id="ly"><img src="${MAP_SRC}" alt=""><div id="marks"></div></div>
+      <div class="zoombtns"><button id="zin">+</button><button id="zout">−</button></div>
+      <div class="hint" id="hint">Pellizca para hacer zoom · toca el dispositivo</div>
+      <div class="lock hidden" id="lock"></div></div></div>`;
+  const vp = $('#vp'), ly = $('#ly');
+  const W = vp.clientWidth, H = vp.clientHeight;
+  const fitW = W / MAP_W, fitH = H / MAP_H;
+  const minS = Math.min(fitW, fitH), maxS = Math.max(fitW, fitH) * 5;
+  view = { s: fitH, x: 0, y: 0, minS, maxS, W, H };
+  view.x = (W - MAP_W * view.s) / 2; view.y = (H - MAP_H * view.s) / 2;
+  ly.style.width = MAP_W + 'px'; ly.style.height = MAP_H + 'px';
+  const clamp = () => {
+    const w = MAP_W * view.s, h = MAP_H * view.s;
+    view.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, view.x));
+    view.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, view.y));
+  };
+  const apply = () => { clamp(); ly.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; $$('#marks .mk i').forEach(i => i.style.transform = `scale(${1 / view.s})`); };
+  const zoomAt = (f, cx, cy) => { const ns = Math.max(view.minS, Math.min(view.maxS, view.s * f)); const k = ns / view.s; view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; apply(); };
+  apply();
+  for (const f of me.found) addMark(f.x, f.y, 'hit');
+  $('#zin').onclick = () => zoomAt(1.6, W / 2, H / 2);
+  $('#zout').onclick = () => zoomAt(1 / 1.6, W / 2, H / 2);
+  const pts = new Map(); let start = null, pinch = null, moved = false;
+  vp.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoombtns')) return;
+    vp.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) { start = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, t: performance.now() }; moved = false; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s }; moved = true; }
+    $('#hint')?.remove();
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = vp.getBoundingClientRect();
+    if (pts.size >= 2 && pinch) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+      zoomAt((pinch.s * d / pinch.d) / view.s, cx, cy);
+    } else if (start) {
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (moved) { view.x = start.vx + dx; view.y = start.vy + dy; apply(); }
+    }
+  });
+  const end = e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size === 1) { const [a] = [...pts.values()]; start = { x: a.x, y: a.y, vx: view.x, vy: view.y, t: performance.now() }; pinch = null; return; }
+    if (pts.size === 0) {
+      if (!moved && start && performance.now() - start.t < 450 && e.type === 'pointerup') {
+        const r = vp.getBoundingClientRect();
+        const mx = (e.clientX - r.left - view.x) / view.s / MAP_W, my = (e.clientY - r.top - view.y) / view.s / MAP_H;
+        if (mx >= 0 && mx <= 1 && my >= 0 && my <= 1) tapAt(mx, my);
+      }
+      start = null; pinch = null;
+    }
+  };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+  vp.addEventListener('wheel', e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  if (me.lockMs > 0) showLock(me.lockMs);
+  dl = performance.now() + S.remainingMs; const total = S.timeLimit * 1000;
+  (function tick() { const r = Math.max(0, dl - performance.now()); const ti = $('#ti'); if (!ti) return; ti.style.width = (r / total * 100) + '%'; $('#tb').classList.toggle('urgent', r < 5000); $('#hs').textContent = Math.ceil(r / 1000) + ' s'; if (r > 0) raf = requestAnimationFrame(tick); })();
+}
+let lockedUntil = 0;
+function tapAt(x, y) {
+  if (performance.now() < lockedUntil) return;
+  send({ t: 'tap', r: S.qIndex, x: +x.toFixed(4), y: +y.toFixed(4) });
+}
+function addMark(x, y, kind) {
+  const m = document.createElement('div'); m.className = 'mk ' + (kind === 'miss' ? 'miss' : '');
+  m.style.left = (x * MAP_W) + 'px'; m.style.top = (y * MAP_H) + 'px';
+  m.innerHTML = `<i style="transform:scale(${1 / (view?.s || 1)})"></i>`;
+  $('#marks')?.appendChild(m);
+  if (kind === 'miss') setTimeout(() => m.remove(), 1200);
+}
+function showLock(ms) {
+  lockedUntil = performance.now() + ms;
+  const el = $('#lock'); if (!el) return;
+  el.classList.remove('hidden');
+  (function t() { const r = lockedUntil - performance.now(); if (r <= 0 || !$('#lock')) { el.classList.add('hidden'); return; } el.textContent = '✗ Espera ' + Math.ceil(r / 1000) + ' s'; requestAnimationFrame(t); })();
+}
+function onTapResult(m) {
+  if (m.res === 'miss') { addMark(m.x, m.y, 'miss'); showLock(m.ms); navigator.vibrate?.(150); TM.sfx.wrong(); }
+  else if (m.res === 'locked') showLock(m.ms);
+  else if (m.res === 'hit') {
+    addMark(m.x, m.y, 'hit'); navigator.vibrate?.([30, 40, 30]); TM.sfx.correct();
+    if (S) { S.me.found.push({ x: m.x, y: m.y }); const hp = $('#hp'); if (hp) hp.textContent = m.found + '/' + m.total; }
+    if (m.done && S) { setTimeout(() => { S.me.answered = true; S.me.finishers = m.place; lastKey = ''; render(); }, 900); }
+  }
+}
+
+function top3(top, me) {
+  return `<div class="top3">${(top || []).map((p, i) => `<div class="r ${p.name === me.name && p.score === me.score ? 'me' : ''}"><span class="m">${['🥇', '🥈', '🥉'][i]}</span><div class="av">${TM.avatar(p.avatar)}</div>${esc(p.name)}<span class="s">${p.score.toLocaleString('es-MX')}</span></div>`).join('')}</div>`;
+}
+function confetti() {
+  const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#5fd8ff', '#1c69d4', '#fff', '#ffcf5a'];
+  const P = Array.from({ length: 120 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3, r: Math.random() * 6, c: cols[Math.floor(Math.random() * 4)] }));
+  const t0 = performance.now();
+  (function loop(t) { x.clearRect(0, 0, c.width, c.height); for (const p of P) { p.y += p.v; p.r += .1; x.fillStyle = p.c; x.fillRect(p.x + Math.sin(p.r) * 10, p.y, 7, 10 * Math.abs(Math.cos(p.r))); } if (t - t0 < 6000) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height); })(t0);
+}
+
+// ---------------- connection ----------------
+function send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+function connect() {
+  if (ws) { ws.onclose = null; try { ws.close(); } catch { } }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/${code}`);
+  ws.onopen = () => { retry = 0; $('#conn').classList.add('hidden'); send({ t: 'join', pid: pid() }); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.t === 'need_profile') { profileNeeded = true; if (m.phase === 'final') return screenCode('Este juego ya terminó'); if (!$('#pv')) screenBuilder(); return; }
+    if (m.t === 'state') { S = m; joined = true; if (!$('#pv') || S.phase !== 'lobby') render(); return; }
+    if (m.t === 'tap') return onTapResult(m);
+    if (m.t === 'ack') { if (S) { S.me.answered = true; S.me.choice = m.choice; render(); } return; }
+    if (m.t === 'kicked') { ws.onclose = null; localStorage.removeItem(pidKey(code)); app.innerHTML = `<div class="scr">${head()}<div class="center"><div class="big">Saliste del juego</div><button class="btn" onclick="location.reload()">Volver a entrar</button></div></div>`; return; }
+    if (m.t === 'error') { if (m.code === 'noroom' || m.code === 'over') { ws.onclose = null; screenCode(m.msg); } }
+  };
+  ws.onclose = () => { $('#conn').classList.remove('hidden'); setTimeout(connect, Math.min(4000, 400 * ++retry)); };
+}
+setInterval(() => send({ t: 'ping' }), 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code && (!ws || ws.readyState > 1)) connect(); });
+
+if (code) connect(); else screenCode();
+})();
+</script>
+</body>
+</html>
